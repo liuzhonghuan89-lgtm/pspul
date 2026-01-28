@@ -1,0 +1,46 @@
+{
+  "id": "com.yourname.nanobanana",
+  "name": "Nano Banana Pro",
+  "version": "1.0.0",
+  "main": "index.html",
+  "manifestVersion": 4,
+  "icons": [
+    {
+      "width": 23,
+      "height": 23,
+      "path": "icons/icon.png",
+      "scale": [1, 2],
+      "theme": ["dark", "darkest", "medium", "lightest", "light", "color"]
+    }
+  ],
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "com.yourname.nanobanana.panel",
+      "label": "Nano Banana Pro",
+      "minimumSize": { "width": 300, "height": 400 },
+      "maximumSize": { "width": 800, "height": 1200 },
+      "preferredDockedSize": { "width": 350, "height": 550 },
+      "preferredFloatingSize": { "width": 350, "height": 550 },
+      "icons": [
+        {
+          "width": 23,
+          "height": 23,
+          "path": "icons/icon.png",
+          "scale": [1, 2],
+          "theme": ["dark", "darkest", "medium", "lightest", "light", "color"]
+        }
+      ]
+    }
+  ],
+  "host": {
+    "app": "PS",
+    "minVersion": "23.0.0"
+  },
+  "requiredPermissions": {
+    "localFileSystem": "full",
+    "network": {
+        "domains": [ "https://grsai.dakka.com.cn" ]
+    }
+  }
+}

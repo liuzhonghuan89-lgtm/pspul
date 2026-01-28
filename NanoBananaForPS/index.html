@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Nano Banana Pro</title>
+    <style>
+        /* =========================================
+           V47.0 图片比例全功能版
+           ========================================= */
+        
+        :root {
+            --bg-body: #232323;
+            --text-main: #ffffff;
+            --text-sub: #b3b3b3;
+            --input-bg: #3E3E3E; 
+            --input-border: #464646;
+            --accent-yellow: #F2C94C; 
+            --accent-gradient: linear-gradient(135deg, #FFD700 0%, #F2C94C 100%);
+            --radius: 6px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 12px;
+            padding: 20px;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        ::-webkit-scrollbar { display: none; }
+
+        /* Header */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 12px; border-bottom: 1px solid #323232;
+            margin-bottom: 2px; flex-shrink: 0;
+        }
+        .brand { font-size: 14px; font-weight: 700; color: #fff; }
+        .brand span { color: var(--accent-yellow); }
+        .ver { background: #323232; color: #999; padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+
+        /* Label */
+        .label {
+            color: var(--text-sub); font-size: 12px; margin-bottom: 6px; display: block;
+        }
+
+        /* 伪装原生下拉框 */
+        .native-select-wrapper {
+            position: relative; width: 100%; height: 23px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius);
+            display: flex; align-items: center;
+            transition: border 0.2s;
+        }
+        .native-select-wrapper:hover, .native-select-wrapper:focus-within { border-color: #888; }
+
+        select {
+            width: 100%; height: 100%;
+            background-color: transparent; color: #fff;
+            border: none; padding-left: 8px; font-size: 12px;
+            cursor: pointer; appearance: none; -webkit-appearance: none;
+            position: relative; z-index: 2;
+        }
+        select option { background-color: #333; color: #fff; padding: 8px; }
+
+        .picker-arrow {
+            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+            width: 10px; height: 10px; fill: #a0a0a0; pointer-events: none; z-index: 1;
+        }
+
+        /* Divider */
+        .divider { width: 100%; height: 1px; background-color: #323232; margin: 2px 0; }
+
+        /* Toggle (Checkbox Style) */
+        .toggle-row {
+            display: flex; justify-content: space-between; align-items: center;
+            height: 32px; width: 100%; cursor: pointer;
+        }
+        .toggle-row:hover .toggle-txt { color: #fff; }
+        .toggle-txt { font-weight: 600; font-size: 12px; color: #ddd; transition: color 0.2s; }
+
+        .checkbox-wrapper { position: relative; width: 16px; height: 16px; }
+        .checkbox-wrapper input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .checkmark {
+            position: absolute; top: 0; left: 0; height: 16px; width: 16px;
+            background-color: transparent; border: 1px solid #888; border-radius: 3px; transition: all 0.2s;
+        }
+        .checkbox-wrapper input:checked + .checkmark {
+            background-color: var(--accent-yellow); border-color: var(--accent-yellow);
+        }
+        .checkmark:after { content: ""; position: absolute; display: none; }
+        .checkbox-wrapper input:checked + .checkmark:after { display: block; }
+        .checkbox-wrapper .checkmark:after {
+            left: 5px; top: 1px; width: 4px; height: 9px;
+            border: solid #1a1a1a; border-width: 0 2px 2px 0; transform: rotate(45deg);
+        }
+
+        /* Prompt */
+        .prompt-container { width: 100%; display: block; }
+        textarea {
+            box-sizing: border-box; width: 100%; height: 200px; min-height: 100px;
+            background-color: var(--input-bg); border: 1px solid(--input-border);
+            color: #fff; padding: 10px; font-family: inherit; font-size: 12px;
+            resize: none; border-radius: var(--radius); line-height: 1.5; display: block; margin: 0;
+        }
+        textarea:focus { border-color: var(--accent-yellow); outline: none; }
+
+        /* Footer */
+        .footer {
+            margin-top: auto; padding-top: 10px;
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+            flex-shrink: 0; width: 100%;
+        }
+        .status-row { width: 100%; display: flex; justify-content: space-between; font-size: 11px; color: #888; }
+
+        #btn-generate {
+            width: 100%; height: 36px;
+            background: var(--accent-gradient); color: #1a1a1a;
+            border: none; border-radius: 18px; font-weight: 700; font-size: 13px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+            box-shadow: 0 4px 10px rgba(242, 201, 76, 0.2); transition: all 0.2s;
+        }
+        #btn-generate:hover { transform: translateY(-1px); box-shadow: 0 6px 15px rgba(242, 201, 76, 0.35); filter: brightness(1.05); }
+        #btn-generate:active { transform: scale(0.98); }
+        #btn-generate:disabled { background: #444; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="brand">🍌 Nano Banana <span>Pro</span></div>
+        <div class="ver">v47.0</div>
+    </div>
+
+    <div>
+        <div class="label">AI 模型 / Model</div>
+        <div class="native-select-wrapper">
+            <select id="model_name">
+                <option value="nano-banana-pro" selected>Nano Banana Pro (旗舰版)</option>
+                <option value="nano-banana">Nano Banana (标准版)</option>
+                <option value="nano-banana-fast">Nano Banana Fast (极速版)</option>
+            </select>
+            <svg class="picker-arrow" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4z"/></svg>
+        </div>
+    </div>
+
+    <div id="size_group">
+        <div style="display:flex; justify-content:space-between;">
+            <div class="label">生成画质 / Quality</div>
+            <span style="font-size:10px; color:#666;">Pro Only</span>
+        </div>
+        <div class="native-select-wrapper">
+            <select id="image_size">
+                <option value="1K">1K - 快速 (Fast)</option>
+                <option value="2K" selected>2K - 均衡 (Balanced)</option>
+                <option value="4K">4K - 超清 (Ultra)</option>
+            </select>
+            <svg class="picker-arrow" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4z"/></svg>
+        </div>
+    </div>
+
+    <div>
+        <div class="label">图片比例 / Aspect Ratio</div>
+        <div class="native-select-wrapper">
+            <select id="aspect_ratio">
+                <option value="auto" selected>自动 / Auto (Canvas)</option>
+                <option value="1:1">1:1 - 方形 (Square)</option>
+                <option value="16:9">16:9 - 横屏 (Landscape)</option>
+                <option value="9:16">9:16 - 竖屏 (Portrait)</option>
+                <option value="4:3">4:3 - 标准横 (Standard)</option>
+                <option value="3:4">3:4 - 标准竖 (Portrait)</option>
+                <option value="3:2">3:2 - 摄影横 (Photo)</option>
+                <option value="2:3">2:3 - 摄影竖 (Photo)</option>
+                <option value="21:9">21:9 - 宽银幕 (Cinema)</option>
+            </select>
+            <svg class="picker-arrow" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4z"/></svg>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="toggle-row" for="use_image">
+        <div class="toggle-txt">参考当前画面</div>
+        <div class="checkbox-wrapper">
+            <input type="checkbox" id="use_image" checked>
+            <span class="checkmark"></span>
+        </div>
+    </label>
+
+    <div class="divider"></div>
+
+    <div class="prompt-container">
+        <div class="label">提示词 / Prompt</div>
+        <textarea id="prompt" placeholder="在此描述画面内容...&#10;主体、需求、画面风格等等……"></textarea>
+    </div>
+
+    <div class="footer">
+        <div class="status-row">
+            <span id="size-display">📐 尺寸: 准备中...</span>
+            <span id="status">Ready</span>
+        </div>
+        <button id="btn-generate">
+            开始
+        </button>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
